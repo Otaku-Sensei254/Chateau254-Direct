@@ -1,5 +1,5 @@
 /* Hand-written cellar descriptions for the wines on the revised supplier
- * invoice (chateau245-direct/REVISED WINES INVOICE.txt). Keys must match
+ * invoice (chateau254-direct/REVISED WINES INVOICE.txt). Keys must match
  * the wines.name column exactly. Facts cross-checked against winery and
  * retailer listings where the invoice carried no region or grape:
  *   - Queen Rhapsody is an organic ROSÉ (Hudson Wine Co., Petite Cellars)

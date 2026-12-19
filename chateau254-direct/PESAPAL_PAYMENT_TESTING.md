@@ -147,7 +147,7 @@ CVV: 123
 chateau254-backend/.env
 
 # Check frontend environment variables
-chateau245-direct/.env (or environment setup)
+chateau254-direct/.env (or environment setup)
 
 # Monitor payment logs
 chateau254-backend/logs/payment.log

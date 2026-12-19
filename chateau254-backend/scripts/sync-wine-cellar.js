@@ -50,7 +50,7 @@ const toText = (value) => {
 };
 
 const loadCellarWines = () => {
-  const dataDir = path.resolve(__dirname, '../../chateau245-direct/src/components/data');
+  const dataDir = path.resolve(__dirname, '../../chateau254-direct/src/components/data');
   const rows = [];
 
   for (const collection of COLLECTIONS) {

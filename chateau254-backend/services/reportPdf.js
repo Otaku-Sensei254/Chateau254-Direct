@@ -59,8 +59,8 @@ const formatShortDate = (value) => new Date(value).toLocaleDateString('en-KE', {
 const getLogoPath = () => {
   const candidates = [
     path.join(__dirname, '..', 'assets', 'chateau-logo.png'),
-    path.join(__dirname, '..', '..', 'chateau245-direct', 'src', 'components', 'images', 'chateau-nobg.png'),
-    path.join(__dirname, '..', '..', 'chateau245-direct', 'src', 'components', 'images', 'chateau-emblem.png'),
+    path.join(__dirname, '..', '..', 'chateau254-direct', 'src', 'components', 'images', 'chateau-nobg.png'),
+    path.join(__dirname, '..', '..', 'chateau254-direct', 'src', 'components', 'images', 'chateau-emblem.png'),
   ];
   for (const candidate of candidates) {
     if (fs.existsSync(candidate)) return candidate;
