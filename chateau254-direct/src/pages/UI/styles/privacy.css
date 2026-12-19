@@ -1,25 +1,34 @@
 .privacy-page {
-    max-width: 860px;
+    max-width: 920px;
     margin: 0 auto;
-    padding: 32px 20px 60px;
+    padding: clamp(28px, 5vw, 64px) 20px 72px;
+    color: var(--text-strong);
+    animation: legal-page-enter 0.35s ease both;
 }
 
 .privacy-header {
+    position: relative;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 14px;
-    margin-bottom: 26px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--line);
+    text-align: center;
+    gap: 0;
+    margin-bottom: 34px;
+    padding: 36px 24px 30px;
 }
 
+.privacy-header::after { content: ''; width: 34px; height: 1px; margin-top: 18px; background: var(--gold); }
+
 .privacy-back {
+    position: absolute;
+    top: 18px;
+    left: 20px;
     display: inline-flex;
     align-items: center;
     gap: 7px;
     background: none;
     border: none;
-    color: var(--muted);
+    color: var(--text-muted, var(--muted));
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
@@ -27,71 +36,74 @@
 }
 
 .privacy-back:hover {
-    color: var(--ink);
+    color: var(--brand, var(--wine));
 }
 
 .privacy-icon-wrap {
     display: grid;
     place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: var(--surface-soft, #f2ebe4);
+    width: 52px;
+    height: 52px;
+    margin-bottom: 16px;
+    color: var(--gold);
     flex: 0 0 auto;
 }
 
 .privacy-icon {
-    width: 18px;
-    height: 18px;
-    color: var(--wine);
+    width: 24px;
+    height: 24px;
+    color: inherit;
 }
 
 .privacy-header h1 {
     margin: 0;
-    color: var(--ink);
-    font: 700 clamp(1.75rem, 3vw, 2.4rem)/1.15 Georgia, serif;
-    letter-spacing: -0.02em;
+    color: var(--text-strong);
+    font: 600 clamp(2rem, 5vw, 3.1rem)/1.08 'Playfair Display', Georgia, serif;
+    letter-spacing: -.035em;
+    margin-bottom: 0;
 }
 
 .privacy-eyebrow {
-    margin: 5px 0 0;
-    color: var(--muted);
+    margin: 10px 0 0;
+    color: var(--text-muted, var(--muted));
     font-size: 12px;
+    letter-spacing: .04em;
 }
 
 .privacy-body {
     display: grid;
-    gap: 26px;
+    gap: 25px;
 }
 
 .privacy-section {
-    color: var(--ink);
-    line-height: 1.7;
+    padding: 0 0 0 20px;
+    color: var(--text, var(--ink));
+    line-height: 1.75;
 }
 
 .privacy-section h2 {
     margin: 0 0 10px;
-    color: var(--wine-dark, #3d0b18);
-    font: 700 17px/1.25 Georgia, serif;
+    color: var(--text-strong);
+    font: 600 19px/1.3 'Playfair Display', Georgia, serif;
+    letter-spacing: -.01em;
 }
 
 .privacy-section p {
     margin: 0;
-    color: var(--ink);
+    color: var(--text-soft, var(--ink));
     font-size: 14px;
 }
 
 .privacy-footer {
     margin-top: 34px;
-    padding-top: 20px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
+    padding: 18px 0 0;
+    color: var(--text-muted, var(--muted));
     font-size: 13px;
     text-align: center;
 }
 
 .privacy-footer a {
-    color: var(--wine);
+    color: var(--brand, var(--wine));
     text-decoration: none;
     font-weight: 600;
 }
@@ -102,17 +114,20 @@
 
 @media (max-width: 620px) {
     .privacy-page {
-        padding: 24px 16px 50px;
+        padding: 22px 15px 48px;
     }
     .privacy-header {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 10px;
+        padding: 58px 18px 24px;
+        margin-bottom: 22px;
     }
     .privacy-back {
-        order: 2;
+        top: 17px;
+        left: 17px;
     }
-    .privacy-icon-wrap {
-        order: 3;
-    }
+    .privacy-section { padding-left: 14px; }
+    .privacy-section h2 { font-size: 17px; }
 }
+
+@keyframes legal-page-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) { .privacy-page { animation: none; } }
