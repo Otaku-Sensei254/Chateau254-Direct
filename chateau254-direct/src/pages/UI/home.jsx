@@ -40,10 +40,9 @@ const Home = ({ api, onDining, onLunchAndBar, onEvents, onTakeout, onWines, onAu
   const [promoVideoMuted, setPromoVideoMuted] = useState(false);
 
   useEffect(() => {
-    console.log('[promo] useEffect running');
     fetch(`${api}/promotions`)
-      .then((res) => { console.log('[promo] fetch status', res.status); return res.json(); })
-      .then((data) => { console.log('[promo] fetched', data.promotions?.length || 0); setPromotions(data.promotions || []); })
+      .then((res) => res.json())
+      .then((data) => setPromotions(data.promotions || []))
       .catch((err) => { console.error('[promo] fetch failed', err); });
     const dismissed = JSON.parse(localStorage.getItem('chateau254_dismissed_promotions') || '[]');
     setDismissedPromos(dismissed);
@@ -87,7 +86,6 @@ const Home = ({ api, onDining, onLunchAndBar, onEvents, onTakeout, onWines, onAu
   }
 
   const activePromo = promotions.find((p) => !dismissedPromos.includes(p.id) && p.is_active);
-  console.log("[promo] promotions", promotions, "dismissed", dismissedPromos, "activePromo", activePromo);
 
   useEffect(() => {
     const phrase = typewriterPhrases[currentPhrase];

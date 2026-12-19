@@ -26,7 +26,6 @@ export const SocketProvider = ({ children, token }) => {
 
     socket.on('connect', () => {
       setIsConnected(true);
-      console.log('Socket connected:', socket.id);
     });
 
     socket.on('disconnect', () => {
