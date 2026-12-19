@@ -95,17 +95,6 @@ const Checkout = ({ cart, subtotal, placeOrder, api, token, user, onRequireAuth 
 
   const hasWine = cart.some((item) => item.category === 'Wine' || item.menuType === 'wine');
 
-  const storedAge = () => {
-    try {
-      const raw = localStorage.getItem('chateau254_age_verified');
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      return parsed.age ? Number(parsed.age) : null;
-    } catch { return null; }
-  };
-
-  const ageVerified = storedAge() && storedAge() >= 21;
-
   const validateAge = () => {
     if (!hasWine) return true;
     const parsed = Number(ageRef.current?.value);
@@ -313,7 +302,12 @@ const Checkout = ({ cart, subtotal, placeOrder, api, token, user, onRequireAuth 
             <div className="checkout-fields">
               <label className="checkout-field"><span>Full name</span><input ref={nameRef} name="name" placeholder="Your name" defaultValue={user?.full_name || ''} required /></label>
               <label className="checkout-field"><span>Phone number</span><input ref={phoneRef} name="phone" type="tel" placeholder="+254 712 345 678" defaultValue={user?.phone || ''} required /></label>
-              <label className="checkout-field"><span>Age</span><input ref={ageRef} name="age" type="number" min="1" max="120" placeholder="Your age" defaultValue="" required /><span className="age-error">{ageError}</span></label>
+              {hasWine && <label className="checkout-field checkout-age-field">
+                <span className="checkout-age-label">Your age</span>
+                <input ref={ageRef} name="age" type="number" min="1" max="120" placeholder="Enter your age" aria-describedby="checkout-age-hint" defaultValue="" required />
+                <small className="checkout-age-hint" id="checkout-age-hint">Wine orders are available to customers aged 21 and over.</small>
+                {ageError && <span className="age-error">{ageError}</span>}
+              </label>}
               {fulfillmentType === 'delivery' && <label className="checkout-field checkout-field-wide"><span>Delivery address</span><textarea ref={addressRef} name="address" placeholder="Search on map below or type your address" required /></label>}
             </div>
           </section>
