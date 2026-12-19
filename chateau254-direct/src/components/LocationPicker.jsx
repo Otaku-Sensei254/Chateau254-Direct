@@ -74,6 +74,7 @@ const LocationPicker = ({ onLocationSelect }) => {
   const [suggestions, setSuggestions] = useState([]);
   const [searching, setSearching] = useState(false);
   const [gpsStatus, setGpsStatus] = useState(null);
+  const [gpsLoading, setGpsLoading] = useState(false);
   const [manuallySelected, setManuallySelected] = useState(false);
   const manuallySelectedRef = useRef(false);
   const debounceRef = useRef(null);
@@ -87,24 +88,51 @@ const LocationPicker = ({ onLocationSelect }) => {
     manuallySelectedRef.current = manuallySelected;
   }, [manuallySelected]);
 
+  const getCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setGpsStatus('unavailable');
+      return;
+    }
+    setGpsLoading(true);
+    setGpsStatus(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const newPos = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
+        setPosition([newPos.latitude, newPos.longitude]);
+        setGpsStatus('located');
+        setGpsLoading(false);
+        onLocationSelectRef.current(newPos);
+      },
+      () => {
+        setGpsStatus('unavailable');
+        setGpsLoading(false);
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  };
+
+  // Initial GPS attempt on mount (non-blocking, won't override manual selection)
   useEffect(() => {
     if (!navigator.geolocation) {
       setGpsStatus('unavailable');
       return;
     }
+    setGpsLoading(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const newPos = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
         if (!manuallySelectedRef.current) {
           setPosition([newPos.latitude, newPos.longitude]);
-          onLocationSelectRef.current(newPos);
           setGpsStatus('located');
+          onLocationSelectRef.current(newPos);
         }
+        setGpsLoading(false);
       },
       () => {
         if (!manuallySelectedRef.current) {
           setGpsStatus('fallback');
         }
+        setGpsLoading(false);
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
@@ -143,13 +171,13 @@ const LocationPicker = ({ onLocationSelect }) => {
     setSearchQuery(item.display_name);
     setSuggestions([]);
     setManuallySelected(true);
-    onLocationSelect(newPos);
+    onLocationSelectRef.current(newPos);
   };
 
   const handlePositionChange = (newPos) => {
     setPosition([newPos.latitude, newPos.longitude]);
     setManuallySelected(true);
-    onLocationSelect(newPos);
+    onLocationSelectRef.current(newPos);
   };
 
   return (
@@ -159,7 +187,7 @@ const LocationPicker = ({ onLocationSelect }) => {
           type="text"
           value={searchQuery}
           onChange={handleSearchChange}
-          placeholder="Search for a location..."
+          placeholder="Search for a location or address..."
           style={{
             width: '100%',
             padding: '10px 12px',
@@ -221,14 +249,50 @@ const LocationPicker = ({ onLocationSelect }) => {
         )}
       </div>
 
-      {gpsStatus === 'located' && (
+      <div style={{ display: 'flex', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          disabled={gpsLoading}
+          onClick={getCurrentLocation}
+          style={{
+            flex: 1,
+            padding: '8px 12px',
+            border: '1px solid var(--line)',
+            borderRadius: '8px',
+            background: 'var(--surface-card)',
+            color: 'var(--ink)',
+            fontSize: '13px',
+            fontWeight: 600,
+            cursor: gpsLoading ? 'not-allowed' : 'pointer',
+            opacity: gpsLoading ? 0.6 : 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '6px',
+          }}
+        >
+          {gpsLoading ? 'Locating…' : 'Use my current location'}
+        </button>
+        {gpsStatus === 'unavailable' && (
+          <span style={{ fontSize: '11px', color: '#a75347' }}>
+            Location access unavailable
+          </span>
+        )}
+      </div>
+
+      {gpsStatus === 'located' && !gpsLoading && (
         <p style={{ fontSize: '12px', color: '#4CAF50', marginBottom: '6px' }}>
           GPS located. Search, drag pin, or tap map to adjust.
         </p>
       )}
-      {gpsStatus === 'fallback' && (
+      {gpsStatus === 'fallback' && !gpsLoading && (
         <p style={{ fontSize: '12px', color: '#FF9800', marginBottom: '6px' }}>
           Search for your location, drag pin, or tap map.
+        </p>
+      )}
+      {gpsStatus === 'unavailable' && !gpsLoading && (
+        <p style={{ fontSize: '12px', color: '#a75347', marginBottom: '6px' }}>
+          Unable to access your location. Please enter an address above.
         </p>
       )}
 
