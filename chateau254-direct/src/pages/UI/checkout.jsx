@@ -65,6 +65,12 @@ const Checkout = ({ cart, subtotal, placeOrder, api, token, user, onRequireAuth 
   const handleLocationSelect = async (newCoords) => {
     setCoords(newCoords);
     setReverseStatus('loading');
+    // If GPS already supplied a human-readable address, use it directly.
+    if (newCoords.address && addressRef.current) {
+      addressRef.current.value = newCoords.address;
+      setReverseStatus('done');
+      return;
+    }
     try {
       const res = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=json&lat=${newCoords.latitude}&lon=${newCoords.longitude}&zoom=18&addressdetails=1`,

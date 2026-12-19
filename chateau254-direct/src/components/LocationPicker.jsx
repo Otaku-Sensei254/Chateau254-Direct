@@ -88,7 +88,7 @@ const LocationPicker = ({ onLocationSelect }) => {
     manuallySelectedRef.current = manuallySelected;
   }, [manuallySelected]);
 
-  const getCurrentLocation = () => {
+  const getCurrentLocation = async () => {
     if (!navigator.geolocation) {
       setGpsStatus('unavailable');
       return;
@@ -96,12 +96,22 @@ const LocationPicker = ({ onLocationSelect }) => {
     setGpsLoading(true);
     setGpsStatus(null);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
+      async (pos) => {
         const newPos = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
         setPosition([newPos.latitude, newPos.longitude]);
         setGpsStatus('located');
         setGpsLoading(false);
-        onLocationSelectRef.current(newPos);
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${newPos.latitude}&lon=${newPos.longitude}&zoom=18&addressdetails=1`,
+            { headers: { 'User-Agent': 'Chateau254-App/1.0' } }
+          );
+          const data = await res.json();
+          const address = data.display_name || '';
+          onLocationSelectRef.current({ ...newPos, address });
+        } catch {
+          onLocationSelectRef.current(newPos);
+        }
       },
       () => {
         setGpsStatus('unavailable');
@@ -119,12 +129,22 @@ const LocationPicker = ({ onLocationSelect }) => {
     }
     setGpsLoading(true);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
+      async (pos) => {
         const newPos = { latitude: pos.coords.latitude, longitude: pos.coords.longitude };
         if (!manuallySelectedRef.current) {
           setPosition([newPos.latitude, newPos.longitude]);
           setGpsStatus('located');
-          onLocationSelectRef.current(newPos);
+          try {
+            const res = await fetch(
+              `https://nominatim.openstreetmap.org/reverse?format=json&lat=${newPos.latitude}&lon=${newPos.longitude}&zoom=18&addressdetails=1`,
+              { headers: { 'User-Agent': 'Chateau254-App/1.0' } }
+            );
+            const data = await res.json();
+            const address = data.display_name || '';
+            onLocationSelectRef.current({ ...newPos, address });
+          } catch {
+            onLocationSelectRef.current(newPos);
+          }
         }
         setGpsLoading(false);
       },
