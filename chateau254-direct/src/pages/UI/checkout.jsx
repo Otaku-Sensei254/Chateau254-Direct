@@ -4,7 +4,7 @@ import { Summary } from './shared';
 import LocationPicker from '../../components/LocationPicker';
 import PaymentStatusModal from '../../components/ui/PaymentStatusModal';
 
-const Checkout = ({ subtotal, placeOrder, api, token, user, onRequireAuth }) => {
+const Checkout = ({ cart, subtotal, placeOrder, api, token, user, onRequireAuth }) => {
   // Card payments are temporarily disabled until the card gateway is enabled.
   const CARD_PAYMENT_ENABLED = false;
   const [coords, setCoords] = useState(null);
@@ -16,11 +16,13 @@ const Checkout = ({ subtotal, placeOrder, api, token, user, onRequireAuth }) => 
   const [mpesaPaymentType, setMpesaPaymentType] = useState('stkpush'); // 'stkpush' or 'paybill'
   const [isProcessingMpesa, setIsProcessingMpesa] = useState(false);
   const [payModal, setPayModal] = useState(null);
+  const [ageError, setAgeError] = useState(null);
   const pollRef = useRef(null);
   const pollTokenRef = useRef(0);
   const addressRef = useRef(null);
   const nameRef = useRef(null);
   const phoneRef = useRef(null);
+  const ageRef = useRef(null);
 
   const stopPolling = () => {
     pollTokenRef.current += 1;
@@ -85,8 +87,34 @@ const Checkout = ({ subtotal, placeOrder, api, token, user, onRequireAuth }) => 
     });
   };
 
+  const hasWine = cart.some((item) => item.category === 'Wine' || item.menuType === 'wine');
+
+  const storedAge = () => {
+    try {
+      const raw = localStorage.getItem('chateau254_age_verified');
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed.age ? Number(parsed.age) : null;
+    } catch { return null; }
+  };
+
+  const ageVerified = storedAge() && storedAge() >= 21;
+
+  const validateAge = () => {
+    if (!hasWine) return true;
+    const parsed = Number(ageRef.current?.value);
+    if (!parsed || parsed < 21) {
+      setAgeError('Unable to place order');
+      return false;
+    }
+    setAgeError(null);
+    try { localStorage.setItem('chateau254_age_verified', JSON.stringify({ age: parsed, verifiedAt: new Date().toISOString() })); } catch {}
+    return true;
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!validateAge()) return;
     // Payment is temporarily handled with the Château team over WhatsApp.
     placeOrder(event, coords);
   };
@@ -270,6 +298,9 @@ const Checkout = ({ subtotal, placeOrder, api, token, user, onRequireAuth }) => 
             <div className="checkout-fields">
               <label className="checkout-field"><span>Full name</span><input ref={nameRef} name="name" placeholder="Your name" defaultValue={user?.full_name || ''} required /></label>
               <label className="checkout-field"><span>Phone number</span><input ref={phoneRef} name="phone" type="tel" placeholder="+254 712 345 678" defaultValue={user?.phone || ''} required /></label>
+              {hasWine && !ageVerified && (
+                <label className="checkout-field"><span>Age</span><input ref={ageRef} name="age" type="number" min="1" max="120" placeholder="Your age" defaultValue="" required /><span className="age-error">{ageError}</span></label>
+              )}
               {fulfillmentType === 'delivery' && <label className="checkout-field checkout-field-wide"><span>Delivery address</span><textarea ref={addressRef} name="address" placeholder="Search on map below or type your address" required /></label>}
             </div>
           </section>

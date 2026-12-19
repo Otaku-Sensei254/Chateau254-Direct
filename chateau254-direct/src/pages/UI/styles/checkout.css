@@ -714,3 +714,12 @@
     grid-column: 1;
   }
 }
+
+/* Age verification field styling */
+.age-error {
+    display: block;
+    margin-top: 6px;
+    color: var(--danger, #a75347);
+    font-size: 11px;
+    font-weight: 600;
+}

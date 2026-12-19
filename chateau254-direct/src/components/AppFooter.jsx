@@ -26,6 +26,8 @@ const AppFooter = () => (
           <h2>Order &amp; visit</h2>
           <Link to="/cart">Your cart <FiArrowUpRight /></Link>
           <Link to="/booking">Reserve a table <FiArrowUpRight /></Link>
+          <Link to="/terms">Terms &amp; Conditions <FiArrowUpRight /></Link>
+          <Link to="/privacy">Privacy Policy <FiArrowUpRight /></Link>
           <a href="https://wa.me/254114100680" target="_blank" rel="noopener noreferrer">WhatsApp us <FiArrowUpRight /></a>
         </div>
 

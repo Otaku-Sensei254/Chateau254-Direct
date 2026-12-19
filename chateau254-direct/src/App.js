@@ -28,6 +28,8 @@ import WinesPage from './pages/UI/wines';
 import Cellar from './pages/UI/cellar';
 import Feed from './pages/UI/feed';
 import NotFound from './pages/UI/not_found';
+import Terms from './pages/UI/terms';
+import Privacy from './pages/UI/privacy';
 import ChristmasOverlay from './components/ChristmasOverlay';
 import { isTakeoutEnabled } from './config/features';
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
@@ -499,7 +501,7 @@ const App = () => {
           navigate('/menu');
         }} catalogs={catalogs} menuItems={menuItems} />} />
         <Route path="/cart" element={<Cart cart={cart} user={session?.user} subtotal={subtotal} changeQuantity={changeQuantity} onCheckout={() => navigate('/checkout')} onMenu={() => navigate('/menu')} onBack={handleBack} />} />
-        <Route path="/checkout" element={<Checkout subtotal={subtotal} placeOrder={placeOrder} api={API_URL} token={session?.token} user={session?.user} onRequireAuth={() => navigate('/auth')} />} />
+        <Route path="/checkout" element={<Checkout cart={cart} subtotal={subtotal} placeOrder={placeOrder} api={API_URL} token={session?.token} user={session?.user} onRequireAuth={() => navigate('/auth')} />} />
         <Route path="/payment-result" element={<ProtectedRoute user={session?.user}><PaymentResult api={API_URL} token={session?.token} onSuccess={handlePaymentSuccess} onMenu={() => navigate('/menu')} /></ProtectedRoute>} />
         <Route path="/my-cellar" element={<Cellar user={session?.user} token={session?.token} onMenu={() => navigate('/menu')} onBack={handleBack} />} />
 
@@ -509,6 +511,8 @@ const App = () => {
         <Route path="/profile" element={<ProfileRoute user={session?.user}><Profile user={session?.user} token={session?.token} onBack={handleBack} onLogout={handleLogout} onTrack={(o) => { setOrder({ id: o.id, number: o.id.slice(0, 8), total: Number(o.total_amount) }); navigate('/track'); }} onBooking={() => navigate('/booking')} onCellar={() => navigate('/my-cellar')} /></ProfileRoute>} />
         <Route path="/wines" element={<WinesPage user={session?.user} token={session?.token} addToCart={addToCart} addDineInItem={addDineInItem} onRequireAuth={() => navigate('/auth')} reservationCount={dineInSelections.length} onGoToReservations={() => navigate('/booking')} />} />
         <Route path="/feed" element={<Feed session={session} />} />
+        <Route path="/terms" element={<Terms />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="/404" element={<NotFound onHome={() => navigate('/menu')} onBack={handleBack} />} />
         <Route path="*" element={<NotFound onHome={() => navigate('/menu')} onBack={handleBack} />} />
       </Routes>

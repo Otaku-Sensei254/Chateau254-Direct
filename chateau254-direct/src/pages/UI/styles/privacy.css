@@ -1,0 +1,118 @@
+.privacy-page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+}
+
+.privacy-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 26px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+}
+
+.privacy-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+}
+
+.privacy-back:hover {
+    color: var(--ink);
+}
+
+.privacy-icon-wrap {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--surface-soft, #f2ebe4);
+    flex: 0 0 auto;
+}
+
+.privacy-icon {
+    width: 18px;
+    height: 18px;
+    color: var(--wine);
+}
+
+.privacy-header h1 {
+    margin: 0;
+    color: var(--ink);
+    font: 700 clamp(1.75rem, 3vw, 2.4rem)/1.15 Georgia, serif;
+    letter-spacing: -0.02em;
+}
+
+.privacy-eyebrow {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.privacy-body {
+    display: grid;
+    gap: 26px;
+}
+
+.privacy-section {
+    color: var(--ink);
+    line-height: 1.7;
+}
+
+.privacy-section h2 {
+    margin: 0 0 10px;
+    color: var(--wine-dark, #3d0b18);
+    font: 700 17px/1.25 Georgia, serif;
+}
+
+.privacy-section p {
+    margin: 0;
+    color: var(--ink);
+    font-size: 14px;
+}
+
+.privacy-footer {
+    margin-top: 34px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
+.privacy-footer a {
+    color: var(--wine);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.privacy-footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 620px) {
+    .privacy-page {
+        padding: 24px 16px 50px;
+    }
+    .privacy-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    .privacy-back {
+        order: 2;
+    }
+    .privacy-icon-wrap {
+        order: 3;
+    }
+}

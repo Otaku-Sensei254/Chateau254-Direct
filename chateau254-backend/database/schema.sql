@@ -128,6 +128,7 @@ CREATE TABLE IF NOT EXISTS dine_in_menu (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(160) NOT NULL UNIQUE,
   description TEXT NOT NULL DEFAULT '',
+  sides TEXT NOT NULL DEFAULT '',
   price NUMERIC(12, 2) NOT NULL CHECK (price >= 0),
   category VARCHAR(40) NOT NULL DEFAULT 'Meals',
   subcategory VARCHAR(80),
@@ -139,6 +140,7 @@ CREATE TABLE IF NOT EXISTS dine_in_menu (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE dine_in_menu ADD COLUMN IF NOT EXISTS sides TEXT NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS dine_in_menu_category_idx ON dine_in_menu(category);
 CREATE INDEX IF NOT EXISTS dine_in_menu_order_idx ON dine_in_menu(order_index);
 
@@ -146,6 +148,7 @@ CREATE TABLE IF NOT EXISTS takeout_menu (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(160) NOT NULL UNIQUE,
   description TEXT NOT NULL DEFAULT '',
+  sides TEXT NOT NULL DEFAULT '',
   price NUMERIC(12, 2) NOT NULL CHECK (price >= 0),
   category VARCHAR(40) NOT NULL DEFAULT 'Meals',
   subcategory VARCHAR(80),
@@ -157,6 +160,7 @@ CREATE TABLE IF NOT EXISTS takeout_menu (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE takeout_menu ADD COLUMN IF NOT EXISTS sides TEXT NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS takeout_menu_category_idx ON takeout_menu(category);
 CREATE INDEX IF NOT EXISTS takeout_menu_order_idx ON takeout_menu(order_index);
 
@@ -164,6 +168,7 @@ CREATE TABLE IF NOT EXISTS lunchbox_menu (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name VARCHAR(160) NOT NULL UNIQUE,
   description TEXT NOT NULL DEFAULT '',
+  sides TEXT NOT NULL DEFAULT '',
   price NUMERIC(12, 2) NOT NULL CHECK (price >= 0),
   category VARCHAR(40) NOT NULL DEFAULT 'Meals',
   subcategory VARCHAR(80),
@@ -175,6 +180,7 @@ CREATE TABLE IF NOT EXISTS lunchbox_menu (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE lunchbox_menu ADD COLUMN IF NOT EXISTS sides TEXT NOT NULL DEFAULT '';
 CREATE INDEX IF NOT EXISTS lunchbox_menu_category_idx ON lunchbox_menu(category);
 CREATE INDEX IF NOT EXISTS lunchbox_menu_order_idx ON lunchbox_menu(order_index);
 
@@ -191,6 +197,7 @@ CREATE TABLE IF NOT EXISTS feed_posts (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE feed_posts ADD COLUMN IF NOT EXISTS is_promo BOOLEAN NOT NULL DEFAULT FALSE;
 CREATE INDEX IF NOT EXISTS feed_posts_published_idx ON feed_posts(is_published, published_at DESC);
 CREATE TABLE IF NOT EXISTS feed_likes (
   post_id UUID NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
@@ -213,6 +220,23 @@ CREATE TABLE IF NOT EXISTS promotions (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS promotions_active_idx ON promotions(is_active, priority DESC);
+
+CREATE TABLE IF NOT EXISTS promo_videos (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  feed_post_id UUID NOT NULL REFERENCES feed_posts(id) ON DELETE CASCADE,
+  day_of_week SMALLINT NOT NULL CHECK (day_of_week BETWEEN 0 AND 6),
+  week_start_date DATE NOT NULL,
+  display_order SMALLINT NOT NULL DEFAULT 0,
+  link_url TEXT,
+  link_text VARCHAR(60) DEFAULT 'View Details',
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (feed_post_id)
+);
+CREATE INDEX IF NOT EXISTS promo_videos_schedule_idx
+  ON promo_videos (week_start_date, day_of_week, display_order)
+  WHERE is_active = TRUE;
 
 
 

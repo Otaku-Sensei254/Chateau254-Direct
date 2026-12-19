@@ -1,13 +1,13 @@
 const bcrypt = require('bcryptjs');
 const db = require('../config/db');
 
-const dineInMenu = require('../../chateau245-direct/src/components/data/chateau254_full_menu.json');
-const takeoutMenuData = require('../../chateau245-direct/src/components/data/takeout_menu.json');
-const takeawayCombos = require('../../chateau245-direct/src/components/data/chateau_takeaway_menu.json');
-const eventMenu = require('../../chateau245-direct/src/components/data/event_menu.json');
-const italianWines = require('../../chateau245-direct/src/components/data/italian_wines_producer_grouped.json');
-const southAfricanWines = require('../../chateau245-direct/src/components/data/chateau_south_african_wines.json');
-const frenchWines = require('../../chateau245-direct/src/components/data/chateau_french_wines.json');
+const dineInMenu = require('../../chateau254-direct/src/components/data/chateau254_full_menu.json');
+const takeoutMenuData = require('../../chateau254-direct/src/components/data/takeout_menu.json');
+const takeawayCombos = require('../../chateau254-direct/src/components/data/chateau_takeaway_menu.json');
+const eventMenu = require('../../chateau254-direct/src/components/data/event_menu.json');
+const italianWines = require('../../chateau254-direct/src/components/data/italian_wines_producer_grouped.json');
+const southAfricanWines = require('../../chateau254-direct/src/components/data/chateau_south_african_wines.json');
+const frenchWines = require('../../chateau254-direct/src/components/data/chateau_french_wines.json');
 
 const admin = { name: 'Chateau Admin', email: 'admin@chateau254.com', password: 'chateau254@1234' };
 const riders = [
