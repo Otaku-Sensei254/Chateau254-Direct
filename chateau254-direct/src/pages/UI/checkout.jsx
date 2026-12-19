@@ -313,9 +313,7 @@ const Checkout = ({ cart, subtotal, placeOrder, api, token, user, onRequireAuth 
             <div className="checkout-fields">
               <label className="checkout-field"><span>Full name</span><input ref={nameRef} name="name" placeholder="Your name" defaultValue={user?.full_name || ''} required /></label>
               <label className="checkout-field"><span>Phone number</span><input ref={phoneRef} name="phone" type="tel" placeholder="+254 712 345 678" defaultValue={user?.phone || ''} required /></label>
-              {hasWine && !ageVerified && (
-                <label className="checkout-field"><span>Age</span><input ref={ageRef} name="age" type="number" min="1" max="120" placeholder="Your age" defaultValue="" required /><span className="age-error">{ageError}</span></label>
-              )}
+              <label className="checkout-field"><span>Age</span><input ref={ageRef} name="age" type="number" min="1" max="120" placeholder="Your age" defaultValue="" required /><span className="age-error">{ageError}</span></label>
               {fulfillmentType === 'delivery' && <label className="checkout-field checkout-field-wide"><span>Delivery address</span><textarea ref={addressRef} name="address" placeholder="Search on map below or type your address" required /></label>}
             </div>
           </section>
