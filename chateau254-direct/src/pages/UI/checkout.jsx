@@ -16,7 +16,6 @@ const Checkout = ({ cart, subtotal, placeOrder, api, token, user, onRequireAuth 
   const [mpesaPaymentType, setMpesaPaymentType] = useState('stkpush'); // 'stkpush' or 'paybill'
   const [isProcessingMpesa, setIsProcessingMpesa] = useState(false);
   const [payModal, setPayModal] = useState(null);
-  const [ageError, setAgeError] = useState(null);
   const pollRef = useRef(null);
   const pollTokenRef = useRef(0);
   const addressRef = useRef(null);
@@ -110,10 +109,13 @@ const Checkout = ({ cart, subtotal, placeOrder, api, token, user, onRequireAuth 
     if (!hasWine) return true;
     const parsed = Number(ageRef.current?.value);
     if (!parsed || parsed < 21) {
-      setAgeError('Unable to place order');
+      setPayModal({
+        status: 'failed',
+        title: 'Age requirement not met',
+        message: 'Wine orders can only be placed by customers aged 21 or older. Update your age to continue.',
+      });
       return false;
     }
-    setAgeError(null);
     try { localStorage.setItem('chateau254_age_verified', JSON.stringify({ age: parsed, verifiedAt: new Date().toISOString() })); } catch {}
     return true;
   };
@@ -122,7 +124,11 @@ const Checkout = ({ cart, subtotal, placeOrder, api, token, user, onRequireAuth 
     event.preventDefault();
     if (!validateAge()) return;
     // Payment is temporarily handled with the Château team over WhatsApp.
-    placeOrder(event, coords);
+    placeOrder(event, coords, (message) => setPayModal({
+      status: 'failed',
+      title: 'Unable to place order',
+      message,
+    }));
   };
 
   const startStatusPolling = (checkoutRequestId) => {
@@ -305,7 +311,7 @@ const Checkout = ({ cart, subtotal, placeOrder, api, token, user, onRequireAuth 
               <label className="checkout-field"><span>Full name</span><input ref={nameRef} name="name" placeholder="Your name" defaultValue={user?.full_name || ''} required /></label>
               <label className="checkout-field"><span>Phone number</span><input ref={phoneRef} name="phone" type="tel" placeholder="+254 712 345 678" defaultValue={user?.phone || ''} required /></label>
               {hasWine && !ageVerified && (
-                <label className="checkout-field"><span>Age</span><input ref={ageRef} name="age" type="number" min="1" max="120" placeholder="Your age" defaultValue="" required /><span className="age-error">{ageError}</span></label>
+                <label className="checkout-field"><span>Age</span><input ref={ageRef} name="age" type="number" min="1" max="120" placeholder="Your age" defaultValue="" required /></label>
               )}
               {fulfillmentType === 'delivery' && <label className="checkout-field checkout-field-wide"><span>Delivery address</span><textarea ref={addressRef} name="address" placeholder="Search on map below or type your address" required /></label>}
             </div>

@@ -249,7 +249,7 @@ const App = () => {
 
   const changeQuantity = (id, amount) => setCart((current) => current.map((item) => item.id === id ? { ...item, quantity: item.quantity + amount } : item).filter((item) => item.quantity > 0));
 
-  const placeOrder = async (event, coords) => {
+  const placeOrder = async (event, coords, onError) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const customerName = form.get('name') || session?.user?.full_name || 'Customer';
@@ -264,7 +264,7 @@ const App = () => {
 
       const unresolved = cart.filter((item) => !nameToId[item.name]);
       if (unresolved.length) {
-        alert(`These items are no longer available on the backend menu: ${unresolved.map((i) => i.name).join(', ')}. Please remove them before checkout.`);
+        onError?.(`These items are no longer available: ${unresolved.map((i) => i.name).join(', ')}. Please remove them from your order and try again.`);
         return;
       }
 
@@ -324,7 +324,7 @@ const App = () => {
       setCart([]);
       navigate('/confirmation');
     } catch (err) {
-      alert(err.message || 'Something went wrong. Please try again.');
+      onError?.(err.message || 'Something went wrong while placing your order. Please try again.');
     }
   };
 
