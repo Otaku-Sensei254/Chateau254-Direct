@@ -24,8 +24,8 @@ if (!process.env.RESEND_API_KEY) {
   throw new Error('RESEND_API_KEY is not set. Set it in Railway variables or your .env file before running this script.');
 }
 
-const { query, initializePool, closeDatabase } = require('./config/db');
-const { send, wineRatingEmail, diningRatingEmail } = require('./services/email.service');
+const { query, initializePool, closeDatabase } = require('../config/db');
+const { send, wineRatingEmail, diningRatingEmail } = require('../services/email.service');
 
 const TRACKING_TABLE_SQL = `
   CREATE TABLE IF NOT EXISTS rating_emails_sent (
