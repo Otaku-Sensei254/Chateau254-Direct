@@ -23,6 +23,7 @@ const mpesaRoutes = require('./routes/mpesa.routes');
 const cellarRoutes = require('./routes/cellar.routes');
 const staffRoutes = require('./routes/staff.routes');
 const settingsRoutes = require('./routes/settings.routes');
+const communicationsRoutes = require('./routes/communications.routes');
 const { notFound, errorHandler } = require('./middleware/error.middleware');
 
 const app = express();
@@ -99,6 +100,7 @@ app.use('/api/cellar', generalLimiter, cellarRoutes);
 app.use('/api/staff', generalLimiter, staffRoutes);
 app.use('/api/reports', generalLimiter, reportsRoutes);
 app.use('/api/settings', generalLimiter, settingsRoutes);
+app.use('/api/communications', generalLimiter, communicationsRoutes);
 app.use('/api/payments/pesapal', pesapalRoutes);
 app.use('/api/payments/mpesa', mpesaRoutes);
 app.use('/api/cellar', cellarRoutes);

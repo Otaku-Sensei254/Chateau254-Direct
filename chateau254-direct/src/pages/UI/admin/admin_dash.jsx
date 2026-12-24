@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FiBarChart2, FiCalendar, FiChevronDown, FiChevronLeft, FiChevronRight, FiDownload, FiEdit2, FiGift, FiGrid, FiLogOut, FiMenu, FiPackage, FiPlus, FiSave, FiSearch, FiSettings, FiShoppingBag, FiTable, FiTrash2, FiTruck, FiUpload, FiUsers, FiX, FiMap, FiCheckCircle, FiClock, FiUser, FiPhone, FiVolume2, FiVolumeX } from 'react-icons/fi';
+import { FiBarChart2, FiCalendar, FiChevronDown, FiChevronLeft, FiChevronRight, FiDownload, FiEdit2, FiGift, FiGrid, FiLogOut, FiMail, FiMenu, FiPackage, FiPlus, FiSave, FiSearch, FiSettings, FiShoppingBag, FiTable, FiTrash2, FiTruck, FiUpload, FiUsers, FiX, FiMap, FiCheckCircle, FiClock, FiUser, FiPhone, FiVolume2, FiVolumeX } from 'react-icons/fi';
 import Brand from '../../../components/Brand';
 import XmasTree from '../../../components/images/XmasTree.png';
 import fallingSnow from '../../../components/images/fallingSnow.png';
@@ -506,6 +506,7 @@ const AdminDashboard = ({ user, token, api, onLogout, theme, onThemeChange }) =>
           { label: 'Promotions', icon: FiGift },
           { label: 'Media', icon: GrBlog },
           { label: 'Settings', icon: FiSettings },
+          { label: 'Communications', icon: FiMail },
         ].map(({ label, icon: Icon, count }) => <button className={activePage === label ? 'active' : ''} key={label} onClick={() => selectPage(label)} aria-current={activePage === label ? 'page' : undefined} title={sidebarCollapsed ? label : undefined}><Icon /><span>{label}</span>{count && <b>{count}</b>}</button>)}
       </nav>
       <div className="admin-account"><div className="admin-profile"><span>{user?.full_name?.slice(0, 2).toUpperCase() || 'AD'}</span><div><strong>{user?.full_name || 'Admin'}</strong><small>Administrator</small></div></div><button className="admin-logout" onClick={onLogout} title={sidebarCollapsed ? 'Logout' : undefined}><FiLogOut /><span>Logout</span></button></div>
@@ -525,6 +526,7 @@ const AdminDashboard = ({ user, token, api, onLogout, theme, onThemeChange }) =>
       {activePage === 'Media' && <MediaContent api={api} headers={headers} addToast={addToast} />}
       {activePage === 'Reports' && <ReportsContent api={api} headers={headers} addToast={addToast} />}
       {activePage === 'Settings' && <ThemeSettings theme={theme} onThemeChange={onThemeChange} />}
+      {activePage === 'Communications' && <CommunicationsContent api={api} headers={headers} addToast={addToast} customers={customers} />}
       {editingItem && <MenuEditor item={editingItem === true ? null : editingItem} onSave={saveMenuItem} onClose={() => setEditingItem(null)} />}
       {editingTable && <TableEditor table={editingTable === true ? null : editingTable} onSave={saveTable} onClose={() => setEditingTable(null)} />}
       {riderEditorOpen && <RiderEditor onSave={addRider} onClose={() => setRiderEditorOpen(false)} />}
@@ -1880,6 +1882,110 @@ const PromotionsContent = ({ api, headers, addToast }) => {
           </form>
         </div>
       )}
+    </>
+  );
+};
+
+const CommunicationsContent = ({ api, headers, addToast, customers }) => {
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
+  const [result, setResult] = useState(null);
+  const [recipientCount, setRecipientCount] = useState(0);
+
+  useEffect(() => {
+    setRecipientCount(customers?.length || 0);
+  }, [customers]);
+
+  const handleSend = async (event) => {
+    event.preventDefault();
+    if (!subject.trim() || !message.trim()) {
+      addToast?.('Subject and message are required', 'error', 3000);
+      return;
+    }
+    setSending(true);
+    setResult(null);
+    try {
+      const res = await fetch(`${api}/communications/broadcast`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ subject: subject.trim(), message: message.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Broadcast failed');
+      setResult(data);
+      addToast?.(`Broadcast sent: ${data.sent} of ${data.total} customers`, 'success', 5000);
+    } catch (err) {
+      addToast?.(err.message || 'Failed to send broadcast', 'error', 4000);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="admin-content-heading">
+        <div>
+          <p className="eyebrow">Customer communications</p>
+          <h2>Broadcast email</h2>
+        </div>
+      </div>
+      <div className="admin-table-wrap">
+        <form onSubmit={handleSend} className="admin-form admin-broadcast-form" noValidate>
+          <div className="admin-form-row">
+            <label className="admin-form-label">Subject</label>
+            <input
+              type="text"
+              name="subject"
+              value={subject}
+              onChange={(e) => setSubject(e.target.value)}
+              placeholder="e.g. New winter wine arrivals"
+              required
+              className="admin-form-input"
+            />
+          </div>
+          <div className="admin-form-row">
+            <label className="admin-form-label">Message</label>
+            <textarea
+              name="message"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="Write your custom message to all customers..."
+              rows={8}
+              required
+              className="admin-form-input admin-form-textarea"
+            />
+            <small className="admin-form-hint">Plain text only. Newlines will be preserved. Sent to all {recipientCount} customers with an email on file.</small>
+          </div>
+          <div className="admin-form-actions">
+            <button
+              type="submit"
+              disabled={sending || !recipientCount}
+              className={`admin-primary ${sending || !recipientCount ? 'is-disabled' : ''}`}
+            >
+              {sending ? 'Sending…' : `Send to ${recipientCount} customers`}
+            </button>
+          </div>
+          {result && (
+            <div className="admin-result-panel">
+              <h3>Broadcast results</h3>
+              <div className="admin-result-stats">
+                <span><strong>{result.total}</strong> total customers</span>
+                <span style={{ color: 'var(--positive)' }}><strong>{result.sent}</strong> sent</span>
+                {result.failed > 0 && <span style={{ color: 'var(--negative)' }}><strong>{result.failed}</strong> failed</span>}
+              </div>
+              {result.errors && result.errors.length && (
+                <div className="admin-result-errors">
+                  <h4>Failed deliveries</h4>
+                  <ul>
+                    {result.errors.map((err, i) => <li key={i}>{err.email}: {err.error}</li>)}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </form>
+      </div>
     </>
   );
 };
