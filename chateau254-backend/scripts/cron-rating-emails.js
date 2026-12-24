@@ -92,7 +92,7 @@ async function sendWineRatingEmails() {
     if (!order.customer_email) continue;
 
     try {
-      const ratingLink = `${process.env.LIVE_URL_COKE || 'https://chateau254.co.ke'}/view-item/${order.wine_id}`;
+      const ratingLink = `${process.env.LIVE_URL_COKE || 'https://chateau254.co.ke'}/item/${order.wine_id}`;
       const html = wineRatingEmail(order.customer_name || 'Valued Customer', order.wine_name || 'your wine', ratingLink);
       const res = await send(order.customer_email, 'Tell us about your wine — Château254', html);
       if (res && res.data) {
