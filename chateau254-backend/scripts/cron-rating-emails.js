@@ -72,6 +72,7 @@ async function sendWineRatingEmails() {
     SELECT DISTINCT o.id, o.user_id, o.total_amount, o.created_at, o.updated_at,
            COALESCE(u.full_name, cu.full_name) AS customer_name,
            COALESCE(u.email, cu.email) AS customer_email,
+           MIN(w.id) AS wine_id,
            MIN(w.name) AS wine_name
     FROM orders o
     LEFT JOIN users u ON u.id = o.user_id
@@ -91,7 +92,8 @@ async function sendWineRatingEmails() {
     if (!order.customer_email) continue;
 
     try {
-      const html = wineRatingEmail(order.customer_name || 'Valued Customer', order.wine_name || 'your wine', `${process.env.LIVE_URL_COKE || 'https://chateau254.co.ke'}/wines`);
+      const ratingLink = `${process.env.LIVE_URL_COKE || 'https://chateau254.co.ke'}/view-item/${order.wine_id}`;
+      const html = wineRatingEmail(order.customer_name || 'Valued Customer', order.wine_name || 'your wine', ratingLink);
       const res = await send(order.customer_email, 'Tell us about your wine — Château254', html);
       if (res && res.data) {
         await markSent('order_wine', order.id, order.customer_email);
