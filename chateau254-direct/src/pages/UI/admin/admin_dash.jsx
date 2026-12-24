@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FiBarChart2, FiCalendar, FiChevronDown, FiChevronLeft, FiChevronRight, FiDownload, FiEdit2, FiGift, FiGrid, FiLogOut, FiMail, FiMenu, FiPackage, FiPlus, FiSave, FiSearch, FiSettings, FiShoppingBag, FiTable, FiTrash2, FiTruck, FiUpload, FiUsers, FiX, FiMap, FiCheckCircle, FiClock, FiUser, FiPhone, FiVolume2, FiVolumeX } from 'react-icons/fi';
+import { FiAlertCircle, FiBarChart2, FiCalendar, FiChevronDown, FiChevronLeft, FiChevronRight, FiDownload, FiEdit2, FiGift, FiGrid, FiInfo, FiLogOut, FiMail, FiMenu, FiPackage, FiPlus, FiSave, FiSearch, FiSend, FiSettings, FiShoppingBag, FiTable, FiTrash2, FiTruck, FiUpload, FiUsers, FiX, FiMap, FiCheckCircle, FiClock, FiUser, FiPhone, FiVolume2, FiVolumeX } from 'react-icons/fi';
 import Brand from '../../../components/Brand';
 import XmasTree from '../../../components/images/XmasTree.png';
 import fallingSnow from '../../../components/images/fallingSnow.png';
@@ -1922,71 +1922,206 @@ const CommunicationsContent = ({ api, headers, addToast, customers }) => {
     }
   };
 
+  const trimmedSubject = subject.trim();
+  const trimmedMessage = message.trim();
+  const canClear = Boolean(subject || message || result);
+
+  const handleClear = () => {
+    setSubject('');
+    setMessage('');
+    setResult(null);
+  };
+
   return (
-    <>
-      <div className="admin-content-heading">
+    <div className="admin-comms">
+      <div className="admin-content-heading admin-comms-heading">
         <div>
           <p className="eyebrow">Customer communications</p>
           <h2>Broadcast email</h2>
         </div>
+        <div className="admin-comms-audience-badge" title="Customers on file">
+          <FiUsers aria-hidden="true" />
+          <span><strong>{recipientCount}</strong> {recipientCount === 1 ? 'recipient' : 'recipients'}</span>
+        </div>
       </div>
-      <div className="admin-table-wrap">
-        <form onSubmit={handleSend} className="admin-form admin-broadcast-form" noValidate>
-          <div className="admin-form-row">
-            <label className="admin-form-label">Subject</label>
-            <input
-              type="text"
-              name="subject"
-              value={subject}
-              onChange={(e) => setSubject(e.target.value)}
-              placeholder="e.g. New winter wine arrivals"
-              required
-              className="admin-form-input"
-            />
-          </div>
-          <div className="admin-form-row">
-            <label className="admin-form-label">Message</label>
-            <textarea
-              name="message"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Write your custom message to all customers..."
-              rows={8}
-              required
-              className="admin-form-input admin-form-textarea"
-            />
-            <small className="admin-form-hint">Plain text only. Newlines will be preserved. Sent to all {recipientCount} customers with an email on file.</small>
-          </div>
-          <div className="admin-form-actions">
-            <button
-              type="submit"
-              disabled={sending || !recipientCount}
-              className={`admin-primary ${sending || !recipientCount ? 'is-disabled' : ''}`}
-            >
-              {sending ? 'Sending…' : `Send to ${recipientCount} customers`}
-            </button>
-          </div>
-          {result && (
-            <div className="admin-result-panel">
-              <h3>Broadcast results</h3>
-              <div className="admin-result-stats">
-                <span><strong>{result.total}</strong> total customers</span>
-                <span style={{ color: 'var(--positive)' }}><strong>{result.sent}</strong> sent</span>
-                {result.failed > 0 && <span style={{ color: 'var(--negative)' }}><strong>{result.failed}</strong> failed</span>}
+
+      <div className="admin-comms-layout">
+        <div className="admin-comms-main">
+          <section className="admin-comms-card">
+            <div className="admin-comms-card-head">
+              <div className="admin-comms-card-title">
+                <span className="admin-comms-icon-badge" aria-hidden="true">
+                  <FiMail />
+                </span>
+                <div>
+                  <h3>Compose broadcast</h3>
+                  <p>Send a direct announcement to every customer with an email on file.</p>
+                </div>
               </div>
-              {result.errors && result.errors.length && (
+            </div>
+
+            <form onSubmit={handleSend} className="admin-form admin-broadcast-form" noValidate>
+              <div className="admin-form-row">
+                <div className="admin-form-label-row">
+                  <label htmlFor="broadcast-subject" className="admin-form-label">Subject</label>
+                  <span className="admin-form-counter">{subject.length} chars</span>
+                </div>
+                <input
+                  id="broadcast-subject"
+                  type="text"
+                  name="subject"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="e.g. New winter wine arrivals at Château254"
+                  required
+                  className="admin-form-input"
+                />
+              </div>
+
+              <div className="admin-form-row">
+                <div className="admin-form-label-row">
+                  <label htmlFor="broadcast-message" className="admin-form-label">Message</label>
+                  <span className="admin-form-counter">{message.length} chars</span>
+                </div>
+                <textarea
+                  id="broadcast-message"
+                  name="message"
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Write your custom message to all customers..."
+                  rows={10}
+                  required
+                  className="admin-form-input admin-form-textarea"
+                />
+                <small className="admin-form-hint">
+                  <FiInfo aria-hidden="true" />
+                  <span>Plain text only. Line breaks are preserved and sent to all {recipientCount} {recipientCount === 1 ? 'customer' : 'customers'} with an email on file.</span>
+                </small>
+              </div>
+
+              <div className="admin-form-actions">
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  disabled={!canClear || sending}
+                  className="admin-filter admin-comms-clear-btn"
+                >
+                  Clear
+                </button>
+                <button
+                  type="submit"
+                  disabled={sending || !recipientCount}
+                  className={`admin-primary admin-comms-send-btn ${sending || !recipientCount ? 'is-disabled' : ''}`}
+                >
+                  <FiSend aria-hidden="true" />
+                  <span>{sending ? 'Sending…' : `Send to ${recipientCount} ${recipientCount === 1 ? 'customer' : 'customers'}`}</span>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          {result && (
+            <section className={`admin-result-panel ${result.failed > 0 ? 'has-errors' : 'is-success'}`} aria-live="polite">
+              <div className="admin-result-header">
+                <span className="admin-result-icon" aria-hidden="true">
+                  {result.failed > 0 ? <FiAlertCircle /> : <FiCheckCircle />}
+                </span>
+                <div>
+                  <h3>Broadcast results</h3>
+                  <p>
+                    {result.failed > 0
+                      ? `Completed with ${result.failed} failed ${result.failed === 1 ? 'delivery' : 'deliveries'}.`
+                      : 'All queued messages were sent successfully.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="admin-result-stats">
+                <div className="admin-result-stat is-total">
+                  <strong>{result.total}</strong>
+                  <span>Total customers</span>
+                </div>
+                <div className="admin-result-stat is-sent">
+                  <strong>{result.sent}</strong>
+                  <span>Sent</span>
+                </div>
+                {result.failed > 0 && (
+                  <div className="admin-result-stat is-failed">
+                    <strong>{result.failed}</strong>
+                    <span>Failed</span>
+                  </div>
+                )}
+              </div>
+
+              {result.errors?.length > 0 && (
                 <div className="admin-result-errors">
-                  <h4>Failed deliveries</h4>
+                  <h4>Failed deliveries ({result.errors.length})</h4>
                   <ul>
-                    {result.errors.map((err, i) => <li key={i}>{err.email}: {err.error}</li>)}
+                    {result.errors.map((err, i) => (
+                      <li key={i}>
+                        <span className="admin-result-error-email">{err.email}</span>
+                        <span className="admin-result-error-msg">{err.error}</span>
+                      </li>
+                    ))}
                   </ul>
                 </div>
               )}
-            </div>
+            </section>
           )}
-        </form>
+        </div>
+
+        <aside className="admin-comms-aside">
+          <section className="admin-comms-card admin-comms-preview-card">
+            <div className="admin-comms-card-head">
+              <div className="admin-comms-card-title">
+                <div>
+                  <h3>Live preview</h3>
+                  <p>How your plain-text broadcast will read.</p>
+                </div>
+              </div>
+              <span className="admin-comms-pill">Plain text</span>
+            </div>
+
+            <div className="admin-comms-envelope">
+              <div className="admin-comms-envelope-row">
+                <span className="admin-comms-envelope-key">To</span>
+                <span className="admin-comms-envelope-val">
+                  All customers ({recipientCount})
+                </span>
+              </div>
+              <div className="admin-comms-envelope-row">
+                <span className="admin-comms-envelope-key">Subject</span>
+                <span className={`admin-comms-envelope-val ${trimmedSubject ? 'is-subject' : 'is-placeholder'}`}>
+                  {trimmedSubject || 'Your email subject will appear here'}
+                </span>
+              </div>
+            </div>
+
+            <div className={`admin-comms-preview-body ${trimmedMessage ? '' : 'is-placeholder'}`}>
+              {trimmedMessage || 'Start typing a message to preview it before sending to your customers.'}
+            </div>
+          </section>
+
+          <section className="admin-comms-card admin-comms-tips-card">
+            <h3>Before you send</h3>
+            <ul className="admin-comms-tips">
+              <li>
+                <FiCheckCircle aria-hidden="true" />
+                <span>Keep the subject line concise so it reads clearly on mobile inboxes.</span>
+              </li>
+              <li>
+                <FiCheckCircle aria-hidden="true" />
+                <span>Use blank lines between paragraphs — all newlines are preserved in delivery.</span>
+              </li>
+              <li>
+                <FiCheckCircle aria-hidden="true" />
+                <span>Double-check dates, pricing, and links; broadcasts cannot be recalled once sent.</span>
+              </li>
+            </ul>
+          </section>
+        </aside>
       </div>
-    </>
+    </div>
   );
 };
 
