@@ -146,4 +146,24 @@ function resetPasswordEmail(name, link) {
   });
 }
 
-module.exports = { send, welcomeEmail, staffWelcomeEmail, orderPlacedEmail, orderCompletedEmail, reservationEmail, resetPasswordEmail };
+function wineRatingEmail(name, wineName, ratingLink) {
+  const safeName = escapeHtml(name);
+  return emailLayout({
+    preheader: 'How was your bottle?',
+    eyebrow: 'Rate your wine',
+    title: 'Tell us about your wine',
+    content: `${paragraph(`Dear ${safeName}, we hope you enjoyed the ${escapeHtml(wineName)}.`)}${paragraph('We would love to hear your thoughts — please take a moment to rate your wine and help others discover great bottles.')}${emailButton('Rate your wine', ratingLink)}${paragraph('Thank you for being part of the Château254 cellar.')}`,
+  });
+}
+
+function diningRatingEmail(name, ref, ratingLink) {
+  const safeName = escapeHtml(name);
+  return emailLayout({
+    preheader: 'How was your visit?',
+    eyebrow: 'Rate your dining experience',
+    title: 'Tell us about your table',
+    content: `${paragraph(`Dear ${safeName}, thank you for dining with us at reservation #${escapeHtml(ref)}.`)}${paragraph('We would love to hear about your experience — please rate your visit and help us keep every meal special.')}${emailButton('Rate your dining', ratingLink)}${paragraph('Thank you for choosing Château254.')}`,
+  });
+}
+
+module.exports = { send, welcomeEmail, staffWelcomeEmail, orderPlacedEmail, orderCompletedEmail, reservationEmail, resetPasswordEmail, wineRatingEmail, diningRatingEmail };
