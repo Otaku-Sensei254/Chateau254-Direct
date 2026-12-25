@@ -72,7 +72,7 @@ async function sendWineRatingEmails() {
     SELECT DISTINCT o.id, o.user_id, o.total_amount, o.created_at, o.updated_at,
            COALESCE(u.full_name, cu.full_name) AS customer_name,
            COALESCE(u.email, cu.email) AS customer_email,
-           MIN(w.id) AS wine_id,
+           MIN(w.id::text) AS wine_id,
            MIN(w.name) AS wine_name
     FROM orders o
     LEFT JOIN users u ON u.id = o.user_id
